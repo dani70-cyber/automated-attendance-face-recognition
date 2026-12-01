@@ -1,0 +1,42 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime data and databases
+*.db
+*.sqlite
+*.sqlite3
+instance/
+uploads/
+exports/
+
+# Models and biometric data
+models/*.onnx
+models/*.bin
+data/raw/
+data/consented/
+data/private/
+data/embeddings/
+*.npy
+
+# Logs and temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

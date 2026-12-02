@@ -113,3 +113,13 @@ CREATE TABLE IF NOT EXISTS audit_events (
     outcome       TEXT NOT NULL,
     metadata      TEXT                              -- never secrets, images, embeddings or request bodies
 );
+-- Added in Milestone 3 step 3 (PROPOSAL: the design pack names no sessions table; needed for server-side sessions)
+CREATE TABLE IF NOT EXISTS sessions (
+    id           TEXT PRIMARY KEY,          -- SHA-256 of the cookie token; the token itself is never stored
+    user_id      INTEGER NOT NULL REFERENCES users(id),
+    csrf_token   TEXT NOT NULL,
+    created_at   TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL,
+    expires_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);

@@ -2,7 +2,7 @@ import os
 
 from flask import Flask
 
-from . import db
+from . import auth, db
 from .api.health import bp as health_bp
 
 
@@ -17,6 +17,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     os.makedirs(os.path.dirname(os.path.abspath(app.config["DATABASE"])), exist_ok=True)
 
     db.init_app(app)
+    auth.init_app(app)
 
     # Saare API routes /api ke neeche
     app.register_blueprint(health_bp, url_prefix="/api")

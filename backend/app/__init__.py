@@ -4,6 +4,8 @@ from flask import Flask
 
 from . import auth, db
 from .api.health import bp as health_bp
+from .courses.routes import courses_bp, sessions_bp
+from .students.routes import students_bp
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -21,4 +23,6 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     # Saare API routes /api ke neeche
     app.register_blueprint(health_bp, url_prefix="/api")
+    for bp in (students_bp, courses_bp, sessions_bp):
+        app.register_blueprint(bp, url_prefix="/api")
     return app

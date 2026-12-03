@@ -1,23 +1,54 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { api, setCsrfToken, setUnauthorizedHandler } from "./api.js";
+import Login from "./pages/Login.jsx";
+import Students from "./pages/Students.jsx";
+import Courses from "./pages/Courses.jsx";
+import ClassSessions from "./pages/ClassSessions.jsx";
+import "./admin.css";
+
+const TABS = [
+  { id: "students", label: "Students", Page: Students },
+  { id: "courses", label: "Courses", Page: Courses },
+  { id: "sessions", label: "Class sessions", Page: ClassSessions },
+];
 
 export default function App() {
-  // checking -> ok / down
-  const [status, setStatus] = useState("checking");
+  const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);   // false until /auth/me has answered
+  const [tab, setTab] = useState("students");
+
+  const clearSession = useCallback(() => { setCsrfToken(""); setUser(null); }, []);
 
   useEffect(() => {
-    fetch("/api/health")
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => setStatus(d.status === "ok" ? "ok" : "down"))
-      .catch(() => setStatus("down"));
-  }, []);
+    setUnauthorizedHandler(clearSession);        // expired session -> back to login
+    api("/auth/me")
+      .then((d) => { setCsrfToken(d.csrf_token); setUser(d.user); })
+      .catch(() => {})                            // 401 just means "not logged in"
+      .finally(() => setReady(true));
+  }, [clearSession]);
 
-  const color = { ok: "#16a34a", down: "#dc2626", checking: "#ca8a04" }[status];
+  async function logout() {
+    try { await api("/auth/logout", { method: "POST" }); } catch { /* clear locally anyway */ }
+    clearSession();
+  }
 
+  if (!ready) return <main className="login"><p>Loading...</p></main>;
+  if (!user) return <Login onLoggedIn={setUser} />;
+
+  const { Page } = TABS.find((t) => t.id === tab);
   return (
-    <main style={{ fontFamily: "system-ui", maxWidth: 480, margin: "15vh auto", textAlign: "center" }}>
-      <h1>Face Attendance</h1>
-      <p>Backend status:</p>
-      <strong style={{ color, fontSize: 24 }}>{status.toUpperCase()}</strong>
-    </main>
+    <div className="shell">
+      <header>
+        <strong>Face Attendance</strong>
+        <nav>
+          {TABS.map((t) => (
+            <button key={t.id} className={t.id === tab ? "tab active" : "tab"} onClick={() => setTab(t.id)}>{t.label}</button>
+          ))}
+        </nav>
+        <span className="who">{user.username} ({user.role})</span>
+        <button onClick={logout}>Log out</button>
+      </header>
+      <main><Page user={user} /></main>
+    </div>
   );
 }

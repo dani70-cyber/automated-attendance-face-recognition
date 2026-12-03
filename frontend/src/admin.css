@@ -1,0 +1,37 @@
+/* Admin screens: plain CSS, light and dark follow the OS. */
+:root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #6b7280; --border: #d8dce2; --card: #f6f7f9;
+    --accent: #2563eb; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16171d; --fg: #e5e7eb; --muted: #9ca3af; --border: #2e303a; --card: #1f2028;
+            --accent: #60a5fa; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; }
+  }
+  body { background: var(--bg); color: var(--fg); }
+  .shell > header { display: flex; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .shell nav { display: flex; gap: 4px; flex: 1; }
+  .shell > main { max-width: 1000px; margin: 0 auto; padding: 20px; }
+  .who { color: var(--muted); font-size: 14px; }
+  .login { max-width: 360px; margin: 12vh auto; padding: 0 16px; text-align: center; }
+  .login label { text-align: left; }
+  h2 { margin: 0 0 12px; } h3 { margin: 0 0 10px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+  input, select { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; }
+  button { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--fg); font: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.danger { color: var(--bad); }
+  .tab { border-color: transparent; background: transparent; }
+  .tab.active { border-color: var(--accent); color: var(--accent); }
+  .card, .panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+  .card { display: flex; flex-direction: column; gap: 12px; }
+  .inline { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; flex-direction: row; }
+  .filter { margin-bottom: 8px; max-width: 260px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); font-size: 15px; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { padding: 2px 8px; border-radius: 999px; font-size: 13px; border: 1px solid currentColor; }
+  .badge.ok { color: var(--ok); } .badge.warn { color: var(--warn); } .badge.bad { color: var(--bad); } .badge.muted { color: var(--muted); }
+  .error { color: var(--bad); margin: 0 0 12px; }
+  .muted { color: var(--muted); }

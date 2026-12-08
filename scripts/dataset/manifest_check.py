@@ -127,7 +127,7 @@ def main():
     print(f"\nOWN images (SELF-): {len(own)} rows")
     print(f" identities: {len(o_pids)} | enrolled: {len(o_enr)}")
     print(f" enroll images per enrolled identity: {fmt(o_nenr)}")
-    print(f" real test sessions per enrolled identity: {fmt(o_nses)} | target {TARGETS['test sessions per enrolled identity']}")
+    print(f" real val+test sessions (bona fide) per enrolled identity: {fmt(o_nses)} | target {TARGETS['test sessions per enrolled identity']}")
     print(f" spoof samples: {sum(o_spoof.values())} {dict(o_spoof)} | target {TARGETS['spoof samples total']}")
     p_pids, p_enr, p_nenr, _, p_nvt, p_spoof = stats(pub)
     print(f"\nPUBLIC images (PUBLIC-): {len(pub)} rows")

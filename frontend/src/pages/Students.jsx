@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
+import EnrollPanel from "../components/EnrollPanel.jsx";
 
 // Consent status comes from the backend (none | granted | withdrawn | expired).
 const STATUS_CLASS = { granted: "ok", none: "muted", withdrawn: "bad", expired: "warn" };
@@ -75,6 +76,7 @@ export default function Students({ user }) {
   const [students, setStudents] = useState([]);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState(null);
+  const [enrolId, setEnrolId] = useState(null);   // student whose face enrolment panel is open
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
 
@@ -107,6 +109,7 @@ export default function Students({ user }) {
   }
 
   const open = students.find((s) => s.id === openId);
+  const enrolling = students.find((s) => s.id === enrolId);
 
   return (
     <section>
@@ -136,6 +139,7 @@ export default function Students({ user }) {
               {isAdmin && (
                 <td className="actions">
                   <button onClick={() => setOpenId(openId === s.id ? null : s.id)}>Consent</button>
+                  <button onClick={() => setEnrolId(enrolId === s.id ? null : s.id)}>Enrol face</button>
                   <button onClick={() => toggleActive(s)}>{s.is_active ? "Deactivate" : "Activate"}</button>
                 </td>
               )}
@@ -144,6 +148,7 @@ export default function Students({ user }) {
         </tbody>
       </table>
       {isAdmin && open && <ConsentPanel student={open} onChanged={load} />}
+      {isAdmin && enrolling && <EnrollPanel key={enrolling.id} student={enrolling} onChanged={load} />}
     </section>
   );
 }

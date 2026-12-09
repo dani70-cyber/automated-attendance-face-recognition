@@ -7,15 +7,18 @@ export const setCsrfToken = (t) => { csrfToken = t || ""; };
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, data = null) {
     super(message);
     this.status = status;
+    this.data = data;   // parsed JSON body, e.g. {result: "duplicate"} on attendance 409
   }
 }
 
 export async function api(path, { method = "GET", body } = {}) {
   const headers = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  // FormData (camera frames): the browser sets the multipart Content-Type and boundary itself.
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["X-CSRF-Token"] = csrfToken;   // required by the backend on every state-changing call
 
   let res;
@@ -23,7 +26,7 @@ export async function api(path, { method = "GET", body } = {}) {
     res = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       credentials: "same-origin",
     });
   } catch {
@@ -35,7 +38,7 @@ export async function api(path, { method = "GET", body } = {}) {
 
   if (!res.ok) {
     if (res.status === 401 && path !== "/auth/login" && onUnauthorized) onUnauthorized();   // session expired
-    throw new ApiError(res.status, (data && data.error) || `Request failed (${res.status})`);
+    throw new ApiError(res.status, (data && data.error) || `Request failed (${res.status})`, data);
   }
   return data;
 }

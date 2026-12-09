@@ -4,12 +4,14 @@ import Login from "./pages/Login.jsx";
 import Students from "./pages/Students.jsx";
 import Courses from "./pages/Courses.jsx";
 import ClassSessions from "./pages/ClassSessions.jsx";
+import Attendance from "./pages/Attendance.jsx";
 import "./admin.css";
 
 const TABS = [
   { id: "students", label: "Students", Page: Students },
   { id: "courses", label: "Courses", Page: Courses },
   { id: "sessions", label: "Class sessions", Page: ClassSessions },
+  { id: "attendance", label: "Attendance", Page: Attendance },
 ];
 
 export default function App() {

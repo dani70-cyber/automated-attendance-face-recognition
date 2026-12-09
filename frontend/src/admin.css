@@ -35,3 +35,9 @@
   .badge.ok { color: var(--ok); } .badge.warn { color: var(--warn); } .badge.bad { color: var(--bad); } .badge.muted { color: var(--muted); }
   .error { color: var(--bad); margin: 0 0 12px; }
   .muted { color: var(--muted); }
+  /* Camera screens */
+  .camera { margin-bottom: 12px; }
+  .camera-frame { position: relative; max-width: 640px; }
+  .camera-video { width: 100%; background: #000; border-radius: 8px; transform: scaleX(-1); }   /* preview only: mirrored like a selfie */
+  .camera-prompt { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px; background: rgba(0,0,0,0.65); color: #fff; font-weight: 600; border-radius: 0 0 8px 8px; }
+  .result p { margin: 0; font-size: 18px; }

@@ -40,3 +40,6 @@ data/embeddings/
 *.tmp
 .DS_Store
 Thumbs.db
+
+_backup_frontend_9dec/
+dist/

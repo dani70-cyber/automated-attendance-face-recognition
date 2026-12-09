@@ -3,6 +3,7 @@ Encoded as: scrypt$N$r$p$salt_b64$hash_b64 so parameters travel with the hash an
 import base64
 import hashlib
 import hmac
+import logging
 import os
 import re
 
@@ -10,6 +11,7 @@ import re
 N, R, P = 2**15, 8, 1
 SALT_BYTES, KEY_BYTES = 16, 32
 MAXMEM = 128 * 1024 * 1024
+log = logging.getLogger(__name__)
 MIN_PASSWORD_LEN, MAX_PASSWORD_LEN = 12, 128   # PROPOSAL: the pack gives no policy; the cap limits abuse
 USERNAME_RE = re.compile(r"^[a-z0-9_.-]{3,32}$")
 
@@ -57,8 +59,13 @@ def verify_password(password: str, encoded: str) -> bool:
         n, r, p, salt, expected = _parse(encoded)
         if n > 2**20 or r > 32 or p > 16:               # refuse absurd stored parameters
             return False
+    except (ValueError, TypeError):
+        return False
+    try:
         actual = _derive(password, salt, n, r, p)
-    except (ValueError, TypeError, MemoryError):
+    except (ValueError, TypeError, MemoryError) as exc:
+        # Still fails closed, but visibly: otherwise a scrypt error looks like a wrong password
+        log.warning("scrypt failed: %s: %s", type(exc).__name__, exc)
         return False
     return hmac.compare_digest(actual, expected)        # constant-time comparison
 

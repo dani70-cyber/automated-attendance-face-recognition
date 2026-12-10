@@ -18,6 +18,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
     # From validation data (9 Dec 2026), valid only for this model version
     app.config["MATCH_THRESHOLD"] = 0.394838
+    app.config["TEXTURE_MIN_HF_RATIO"] = 0.004409   # from val bona fide, 10 Dec 2026
     app.config["MATCH_MODEL_VERSION"] = "yunet-8f2383e4dd3c+sface-0ba9fbfa01b5"
     if test_config:
         app.config.update(test_config)

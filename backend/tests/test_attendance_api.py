@@ -25,7 +25,7 @@ class FakeRecognizer:
 
     def observe(self, img):      # pixel brightness stands in for head position
         v = img.mean()
-        return Observation(1, 0.0 if v < 50 else 0.5 if v < 150 else -0.5, VEC)
+        return Observation(1, 0.0 if v < 50 else 0.5 if v < 150 else -0.5, VEC, 0.02)
 
 
 def jpg(v):
@@ -81,3 +81,12 @@ def test_other_teacher_and_closed_session_blocked(ready, teacher, other):
     assert other.post("/api/class-sessions/1/challenge").status_code == 403
     teacher.patch("/api/class-sessions/1", {"status": "closed"})
     assert teacher.post("/api/class-sessions/1/challenge").status_code == 409
+
+
+def test_low_texture_is_not_marked(ready, app, teacher):
+    app.config["TEXTURE_MIN_HF_RATIO"] = 0.5          # fake frames have 0.02, so this is a flat/blurred face
+    c = start(teacher)
+    res = send(teacher, c["challenge_id"], c["direction"])
+    assert (res.get_json()["result"], res.get_json()["reason"]) == ("reject", "texture_fail")
+    with app.app_context():
+        assert get_db().execute("SELECT COUNT(*) FROM attendance_records").fetchone()[0] == 0

@@ -108,7 +108,8 @@ def mark(session_id):
     if rec.engine.model_version != current_app.config["MATCH_MODEL_VERSION"]:
         return jsonify(error="recognition is not available"), 503
     out = evaluate([rec.observe(i) for i in images], direction,
-                   load_gallery(key, rec.engine.model_version), current_app.config["MATCH_THRESHOLD"])
+                   load_gallery(key, rec.engine.model_version), current_app.config["MATCH_THRESHOLD"],
+                   current_app.config["TEXTURE_MIN_HF_RATIO"])
     db, user = get_db(), g.user["user_id"]
 
     if out.action == "mark":

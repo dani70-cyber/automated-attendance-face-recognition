@@ -13,6 +13,7 @@ from ..vision import liveness, matching
 MIN_FRAMES = 5
 MAX_FRAMES = 60
 MIN_IDENTITY_FRAMES = 3   # PROVISIONAL: usable frontal frames needed
+MIN_TEXTURE_FRAMES = 3    # PROVISIONAL: frames that need a texture value (PAD strategy A)
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class Observation:
     n_faces: int
     offset: float | None = None           # head offset from landmarks
     embedding: np.ndarray | None = None   # None when quality checks failed
+    texture: float | None = None          # hf_ratio of the face patch; None when it could not be measured
 
 
 @dataclass(frozen=True)
@@ -30,7 +32,8 @@ class Outcome:
     score: float | None = None     # similarity, not a probability
 
 
-def evaluate(frames, direction: str, gallery: dict, threshold: float) -> Outcome:
+def evaluate(frames, direction: str, gallery: dict, threshold: float, texture_min: float) -> Outcome:
+    """Fail closed: head-turn (PAD B) AND texture (PAD A) must both pass before identity is looked at."""
     if not MIN_FRAMES <= len(frames) <= MAX_FRAMES:
         return Outcome("reject", "bad_frame_count")
     if any(f.n_faces > 1 for f in frames):
@@ -42,6 +45,12 @@ def evaluate(frames, direction: str, gallery: dict, threshold: float) -> Outcome
     passed, why = liveness.judge([f.offset for f in frames], direction)
     if not passed:
         return Outcome("reject", why)
+
+    textures = [f.texture for f in frames if f.texture is not None]
+    if len(textures) < MIN_TEXTURE_FRAMES:
+        return Outcome("reject", "texture_unavailable")
+    if float(np.median(textures)) < texture_min:   # same statistic as the evaluation: median over frames
+        return Outcome("reject", "texture_fail")
 
     decisions = [
         (f, matching.decide(matching.student_scores(f.embedding, gallery, "max"), threshold))

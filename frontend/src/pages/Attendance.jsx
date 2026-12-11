@@ -90,6 +90,7 @@ export default function Attendance({ user }) {
       <h2>Take attendance</h2>
       {error && <p className="error" role="alert">{error}</p>}
       <label className="filter">Class session (open only)
+        {sessionId && <a href={`/api/class-sessions/${sessionId}/attendance.csv`} download>Export CSV</a>}
         <select value={sessionId} onChange={(e) => setSessionId(e.target.value)} disabled={phase !== "idle"}>
           <option value="">Choose...</option>
           {sessions.map((s) => <option key={s.id} value={s.id}>{s.course_code} - {s.session_date}</option>)}

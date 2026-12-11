@@ -1,4 +1,6 @@
 """Enrollment and face attendance API. Frames are processed in memory and never stored."""
+import csv
+import io
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -6,7 +8,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from flask import Blueprint, current_app, g, jsonify, request
+from flask import Blueprint, Response, current_app, g, jsonify, request
 
 from .. import audit
 from ..auth.guards import role_required
@@ -137,3 +139,38 @@ def mark(session_id):
         row = db.execute("SELECT student_code, display_name FROM students WHERE id = ?", (out.student_id,)).fetchone()
         body["student"] = dict(row)
     return jsonify(body), 201 if out.action == "mark" else 200
+
+
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_safe(value):
+    """Stop spreadsheet formula injection: a cell starting with = + - @ is prefixed with '."""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(_FORMULA_START) else text
+
+
+@attendance_bp.get("/class-sessions/<int:session_id>/attendance.csv")
+@role_required("admin", "teacher")
+def export_csv(session_id):
+    db = get_db()
+    row = db.execute("SELECT created_by FROM class_sessions WHERE id = ?", (session_id,)).fetchone()
+    if row is None:
+        return jsonify(error="not found"), 404
+    if g.user["role"] != "admin" and row["created_by"] != g.user["user_id"]:
+        return jsonify(error="forbidden"), 403
+
+    records = db.execute(
+        "SELECT s.student_code, s.display_name, a.status, a.method, a.marked_at "
+        "FROM attendance_records a JOIN students s ON s.id = a.student_id "
+        "WHERE a.class_session_id = ? ORDER BY s.student_code", (session_id,)).fetchall()
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["student_code", "display_name", "status", "method", "marked_at"])
+    for r in records:
+        writer.writerow([csv_safe(v) for v in r])
+
+    audit.record("attendance.export", "ok", g.user["user_id"], "class_session", session_id, "csv")
+    return Response(buf.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="attendance_session_{session_id}.csv"'})
